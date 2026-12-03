@@ -85,23 +85,24 @@ Energy is the area under that curve (trapezoids between readings). Gaps longer t
 closed, AC offline) are **not** filled in; the card says how much of the period the readings cover. That's why
 totals are shown with "≈".
 
-## App, widget and Siri share one engine
+## App and widget share one engine
 
 - `Shared/` is compiled into both the app and the widget extension: the LG clients, `ACService` (an actor with all the
-  control logic) and the App Intents.
+  control logic).
 - **State** (last reading, Jet session, recent temperature pick) lives in App Group `UserDefaults`, so the app picks
   up widget taps and vice versa.
 - **Credentials**: you put your tokens in your login Keychain. The app reads them (one-time "Always Allow"), then
   copies them into a data-protection Keychain item in a shared access group so the sandboxed widget can read them
   without prompts. Tokens are never written to disk or logs.
-- **Widget buttons** run App Intents (`Button(intent:)`), the same intents Siri and Shortcuts use.
+- **Widget buttons** run App Intents (`Button(intent:)`) inside the widget extension (`Widget/WidgetIntents.swift`).
+  They're hidden from Siri and the Shortcuts app.
 
 ## Project layout
 
 ```
 App/        Menu bar app: panel UI (PopoverView), dial, energy card, click sounds, app model
-Shared/     LG API clients, ACService, models, App Intents, energy log, Keychain helpers
-Widget/     WidgetKit extension
+Shared/     LG API clients, ACService, models, energy log, Keychain helpers
+Widget/     WidgetKit extension and its button actions
 Config/     Info.plists and entitlements (values come from Base.xcconfig / Local.xcconfig)
 scripts/    thinq-login.mjs (LG sign-in → Keychain), install.sh (build + install)
 ```

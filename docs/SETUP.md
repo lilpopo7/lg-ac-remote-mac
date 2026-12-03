@@ -81,12 +81,6 @@ choose the **ACWidget** scheme and **My Mac**, and press Run.
 
 Right-click the desktop → **Edit Widgets**, search for **AC Remote**, and drag in the small or medium size.
 
-## 8. Siri and Shortcuts
-
-Open the Shortcuts app: AC Remote's actions are listed under **AC Remote** (Start Jet, Stop Jet, Set Temperature,
-Fan Speed, Mode, Max Cool, Sleep Timer, Air Purification, Status…). Siri phrases include "Start Jet on AC Remote",
-"Make AC Remote cooler" and "AC Remote status".
-
 ---
 
 ## Troubleshooting

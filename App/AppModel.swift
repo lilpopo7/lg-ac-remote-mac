@@ -1,6 +1,5 @@
 import SwiftUI
 import ServiceManagement
-import AppIntents
 
 @MainActor
 @Observable
@@ -24,7 +23,6 @@ final class AppModel {
     private var actionsRunning = 0
 
     init() {
-        ACShortcuts.updateAppShortcutParameters()
         loopTask = Task { [weak self] in
             // Read credentials once up front (macOS may ask to allow Keychain access the first time).
             await Task.detached { CredentialStore.syncSharedCopies() }.value
@@ -89,7 +87,7 @@ final class AppModel {
         updateEnergy()
     }
 
-    /// Picks up changes made by the widget or Shortcuts.
+    /// Picks up changes made by the widget.
     func syncFromStore() {
         if demo { return }
         let store = SharedStore.shared

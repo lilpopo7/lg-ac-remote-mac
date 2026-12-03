@@ -12,26 +12,5 @@
 	<string>$(AC_LANGUAGE)</string>
 	<key>ACThinQRegion</key>
 	<string>$(AC_THINQ_REGION)</string>
-	<key>INAlternativeAppNames</key>
-	<array>
-		<dict>
-			<key>INAlternativeAppName</key>
-			<string>A C Remote</string>
-			<key>INAlternativeAppNamePronunciationHint</key>
-			<string>ay see remote</string>
-		</dict>
-		<dict>
-			<key>INAlternativeAppName</key>
-			<string>Air Con Remote</string>
-			<key>INAlternativeAppNamePronunciationHint</key>
-			<string>air con remote</string>
-		</dict>
-		<dict>
-			<key>INAlternativeAppName</key>
-			<string>Aircon Remote</string>
-			<key>INAlternativeAppNamePronunciationHint</key>
-			<string>aircon remote</string>
-		</dict>
-	</array>
 </dict>
 </plist>

@@ -25,7 +25,6 @@ temperature, mode and fan speed back by itself. Around that, it's the remote I w
 - **Energy history.** Live power draw, "≈ kWh today", and a 24-hour / 7-day chart, estimated from the AC's own power
   readings.
 - **Interactive widget.** Small and medium sizes: temperature, Jet, Max cool, power, and a tap-to-set colour bar.
-- **Siri & Shortcuts.** "Start Jet on AC Remote", "Make AC Remote cooler", fan speed, mode, timers, status, air purification.
 - Mode, fan (1–5 / Auto), swing, sleep / on / off timers, air purification (ionizer), Max cool preset.
 - Light and dark mode; the background tints blue → orange with the temperature you pick.
 

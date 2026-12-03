@@ -21,7 +21,7 @@ final class SharedStore: @unchecked Sendable {
         set { encode(newValue, "jetSession") }
     }
 
-    /// The last temperature someone picked (app, widget or Shortcuts). For a few seconds it wins over LG's
+    /// The last temperature someone picked (app or widget). For a few seconds it wins over LG's
     /// readback, which can still show the old value while the AC catches up.
     var recentTarget: RecentTarget? {
         get { decode(RecentTarget.self, "recentTarget") }
