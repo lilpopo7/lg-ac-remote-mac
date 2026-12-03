@@ -31,6 +31,7 @@ final class ShowcaseDirector {
     var pointer = CGPoint(x: 470, y: 820)
     var pressed = false
     var pointerVisible = false
+    var caption = "Swipe the dial. Every half degree clicks 🔊"
     @ObservationIgnored var targets: [String: CGRect] = [:]
     @ObservationIgnored private let model: AppModel
     @ObservationIgnored private var started = false
@@ -44,11 +45,14 @@ final class ShowcaseDirector {
     }
 
     private func run() async {
-        await wait(0.6)
-        withAnimation(.easeOut(duration: 0.3)) { pointerVisible = true }
+        // Open on motion: the pointer is already on the dial and the first swipe starts at once.
+        if let dial = targets["dial"] {
+            pointer = CGPoint(x: dial.midX - 65, y: dial.midY - 8)
+        }
+        pointerVisible = true
 
         // The dial: swipe colder, then warmer, then settle.
-        await drag(dialTo: 19, duration: 1.3)
+        await drag(dialTo: 19, duration: 1.3, approach: 0.05)
         await wait(0.45)
         await drag(dialTo: 26.5, duration: 1.5)
         await wait(0.45)
@@ -56,12 +60,14 @@ final class ShowcaseDirector {
         await wait(0.35)
 
         // Quick taps add up.
+        say("Tap fast. Every tap counts.")
         await tap("plus") { self.model.stepTarget(1) }
         await wait(0.12)
         await click(); model.stepTarget(1)
         await wait(0.8)
 
         // Mode and fan.
+        say("Mode and fan, instantly")
         await tap("mode.Dry") { self.model.setMode(.dry) }
         await wait(0.5)
         await tap("mode.Cool") { self.model.setMode(.cool) }
@@ -72,14 +78,17 @@ final class ShowcaseDirector {
         await wait(0.35)
 
         // Air purification.
+        say("Air purification, one click")
         await tap("purify") { self.model.setAirClean(true) }
         await wait(0.6)
 
         // Jet: strongest fan, then everything goes back.
+        say("Jet: the max fan LG locks behind 18°C")
         await tap("jet.start") { self.model.startJet(minutes: 30) }
         await wait(2.6)
+        say("…then it puts your settings back")
         await tap("jet.stop") { self.model.stopJet() }
-        await wait(1.2)
+        await wait(1.6)
 
         await move(to: CGPoint(x: pointer.x + 60, y: pointer.y + 90), duration: 0.7)
         withAnimation(.easeIn(duration: 0.4)) { pointerVisible = false }
@@ -111,12 +120,16 @@ final class ShowcaseDirector {
     }
 
     /// Click-drag on the dial: dragging right lowers the temperature, left raises it (13 pt per half degree).
-    private func drag(dialTo t: Double, duration: Double) async {
+    private func say(_ text: String) {
+        withAnimation(.smooth(duration: 0.35)) { caption = text }
+    }
+
+    private func drag(dialTo t: Double, duration: Double, approach: Double = 0.45) async {
         guard let dial = targets["dial"] else { return }
         let bars = (t - model.displayTarget) / RulerEngine.step
         let distance = -bars * 13
         let startX = dial.midX - distance / 2
-        await move(to: CGPoint(x: startX, y: dial.midY - 8), duration: 0.45)
+        await move(to: CGPoint(x: startX, y: dial.midY - 8), duration: approach)
         withAnimation(.easeOut(duration: 0.07)) { pressed = true }
         await wait(0.08)
         NotificationCenter.default.post(name: .showcaseDial, object: t, userInfo: ["duration": duration])
@@ -139,13 +152,19 @@ struct ShowcaseView: View {
         ZStack {
             backdrop
             VStack(spacing: 16) {
-                VStack(spacing: 4) {
-                    Text("AC Remote")
-                        .font(.system(size: 26, weight: .bold))
-                    Text("A Liquid Glass remote for LG air conditioners, on your Mac")
-                        .font(.system(size: 13, weight: .medium))
-                        .opacity(0.72)
+                VStack(spacing: 5) {
+                    Text("AC REMOTE  ·  for LG ThinQ air conditioners")
+                        .font(.system(size: 11, weight: .semibold))
+                        .tracking(1.2)
+                        .opacity(0.6)
+                    Text(director.caption)
+                        .font(.system(size: 23, weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .id(director.caption)
+                        .transition(.blurReplace)
                 }
+                .frame(height: 54)
                 .foregroundStyle(dark ? Color.white : Color(white: 0.12))
 
                 PopoverView()
