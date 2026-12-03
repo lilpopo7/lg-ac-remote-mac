@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>ACAppGroup</key>
+	<string>$(DEVELOPMENT_TEAM).$(BUNDLE_ID_PREFIX).ACWidget</string>
+	<key>ACKeychainGroup</key>
+	<string>$(DEVELOPMENT_TEAM).$(BUNDLE_ID_PREFIX).ACWidget.shared</string>
+	<key>ACCountry</key>
+	<string>$(AC_COUNTRY)</string>
+	<key>ACLanguage</key>
+	<string>$(AC_LANGUAGE)</string>
+	<key>ACThinQRegion</key>
+	<string>$(AC_THINQ_REGION)</string>
+</dict>
+</plist>

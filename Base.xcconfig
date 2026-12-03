@@ -1,0 +1,20 @@
+// Build settings for AC Remote.
+//
+// Don't edit this file for your own setup: copy Local.xcconfig.example to Local.xcconfig
+// (it's git-ignored) and put your values there. Anything in Local.xcconfig overrides these defaults.
+
+// Your Apple developer Team ID (Xcode → Settings → Accounts → your team). A free Personal Team works.
+DEVELOPMENT_TEAM =
+
+// Reverse-DNS prefix for the app's bundle IDs. Must be unique to you, e.g. com.yourname
+BUNDLE_ID_PREFIX = com.example
+
+// Your LG ThinQ account's country (ISO code) and language, exactly as in the LG ThinQ app.
+AC_COUNTRY = US
+AC_LANGUAGE = en-US
+
+// Optional: force the official ThinQ Connect API region (aic = Americas, eic = Europe/Middle East/Africa,
+// kic = Asia/Pacific). Leave empty to pick it from AC_COUNTRY.
+AC_THINQ_REGION =
+
+#include? "Local.xcconfig"

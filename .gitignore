@@ -1,0 +1,14 @@
+# Personal settings (team ID, bundle prefix, country)
+Local.xcconfig
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+
+# macOS
+.DS_Store
+
+# Local tool settings
+.claude/
