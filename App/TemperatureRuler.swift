@@ -85,6 +85,11 @@ struct TemperatureRuler: View {
             engine.installScrollMonitor()
         }
         .onDisappear { engine.teardown() }
+        .onReceive(NotificationCenter.default.publisher(for: .showcaseDial)) { note in
+            guard let t = note.object as? Double else { return }
+            engine.sweep(to: Self.index(for: t), duration: note.userInfo?["duration"] as? Double ?? 1.2)
+        }
+        .showcaseTarget("dial")
         .onChange(of: value) { _, new in engine.follow(Self.index(for: new)) }
         .onChange(of: enabled) { _, new in engine.enabled = new }
     }
@@ -184,6 +189,28 @@ final class RulerEngine {
     func follow(_ index: Double) {
         guard !interacting, dragStart == nil, abs(index - position) > 0.001 else { return }
         animate(to: index, user: false)
+    }
+
+    /// Showcase recording: a scripted swipe to `target`, with an ease-out like a real flick (clicks included).
+    func sweep(to target: Double, duration: Double) {
+        stopMotion()
+        interacting = true
+        let start = position
+        let goal = clamp(target)
+        animator = Task { [weak self] in
+            guard let self else { return }
+            let t0 = CACurrentMediaTime()
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(6))
+                if Task.isCancelled { return }
+                let p = min(1, (CACurrentMediaTime() - t0) / duration)
+                self.move(to: start + (goal - start) * (1 - pow(1 - p, 3)), user: true)
+                if p >= 1 { break }
+            }
+            self.animator = nil
+            self.interacting = false
+            self.onCommit(Int(goal.rounded()))
+        }
     }
 
     /// One bar per arrow key / accessibility step.

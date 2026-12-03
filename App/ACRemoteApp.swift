@@ -11,6 +11,9 @@ struct ACRemoteApp: App {
         AppDelegate.model = model
         // `--preview-window [--dark]` shows the popover in an ordinary window (for screenshots while designing).
         let args = CommandLine.arguments
+        if args.contains("--showcase") {
+            DispatchQueue.main.async { ShowcaseWindow.show(model: model, dark: !args.contains("--light")) }
+        }
         if args.contains("--preview-window") {
             DispatchQueue.main.async { PreviewWindow.show(model: model, dark: args.contains("--dark")) }
         }

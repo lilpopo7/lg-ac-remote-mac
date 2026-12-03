@@ -181,6 +181,7 @@ struct PopoverView: View {
                              onPreview: { model.previewTarget($0) },
                              onCommit: { model.commitTarget($0) })
             stepButton("plus", help: "Warmer (1°)") { model.stepTarget(1) }
+                .showcaseTarget("plus")
         }
         .disabled(!s.isOn)
     }
@@ -234,6 +235,7 @@ struct PopoverView: View {
                     }
                     .buttonStyle(.plain)
                     .help(mode.title)
+                    .showcaseTarget("mode.\(mode.title)")
                 }
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.75), value: s.modeRaw)
@@ -258,6 +260,7 @@ struct PopoverView: View {
                     }
                     .buttonStyle(.plain)
                     .help(speed.longTitle)
+                    .showcaseTarget("fan.\(i + 1)")
                 }
                 Spacer(minLength: 2)
                 let auto = !s.jet && s.fan == .auto
@@ -324,6 +327,7 @@ struct PopoverView: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .showcaseTarget("jet.stop")
             } else {
                 Menu {
                     ForEach([10, 20, 30, 45, 60, 90], id: \.self) { m in
@@ -349,6 +353,7 @@ struct PopoverView: View {
                 }
                 .buttonStyle(.plain)
                 .help("Start Jet for \(jetMinutes) minutes")
+                .showcaseTarget("jet.start")
             }
         }
         .padding(12)
@@ -438,6 +443,7 @@ struct PopoverView: View {
                          help: s.airClean == true ? "Air purification is on (click to turn off)" : "Air purification (ionizer)") {
                         model.setAirClean(!(s.airClean ?? false))
                     }
+                    .showcaseTarget("purify")
                 }
                 GridRow {
                     swingPill(s)

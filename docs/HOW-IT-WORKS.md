@@ -108,3 +108,7 @@ scripts/    thinq-login.mjs (LG sign-in → Keychain), install.sh (build + insta
 
 For screenshots while designing: run the built app with `--preview-window --demo [--dark] [--show-energy]` to see the
 panel in a normal window with sample data (it never talks to LG in demo mode).
+
+For a demo video: run it with `--showcase [--light]` (a scripted walkthrough with an animated pointer, sample data
+only) and record the window with `scripts/record-window.swift` (`swiftc scripts/record-window.swift -o record &&
+./record <pid> 23 demo.mov`), which captures the window and the app's click sounds.

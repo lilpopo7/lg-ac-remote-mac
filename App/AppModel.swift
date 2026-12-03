@@ -181,13 +181,13 @@ final class AppModel {
     func stopJet() {
         TickFeedback.shared.tap()
         let session = jetSession
-        jetSession = nil
         run(local: {
             $0.jet = false
             if let session {
                 $0.targetTemp = session.previousTarget; $0.modeRaw = session.previousModeRaw; $0.fanRaw = session.previousFanRaw
             }
         }) { try await ACService.shared.stopJet() }
+        jetSession = nil   // after the state change, so the Jet tile never shows an in-between "Jet is on"
     }
 
     func maxCool() {
@@ -247,7 +247,14 @@ final class AppModel {
                 pendingTarget = nil
                 return
             }
-            if jetActive { jetSession = nil }
+            if jetActive {
+                // Changing the temperature ends Jet: show that right away, together with dropping the session.
+                withAnimation(.snappy) {
+                    state?.jet = false
+                    state?.targetTemp = target
+                    jetSession = nil
+                }
+            }
             actionsRunning += 1
             isBusy = true
             errorMessage = nil
