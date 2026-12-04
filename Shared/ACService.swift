@@ -253,7 +253,8 @@ actor ACService {
             endsAt: Date().addingTimeInterval(TimeInterval(minutes * 60)),
             previousModeRaw: existing?.previousModeRaw ?? (s.jet ? ACMode.cool.rawValue : s.modeRaw),
             previousTarget: existing?.previousTarget ?? (s.jet ? 24 : s.targetTemp),
-            previousFanRaw: existing?.previousFanRaw ?? s.fanRaw)
+            previousFanRaw: existing?.previousFanRaw ?? s.fanRaw,
+            armedAt: .now)
 
         desiredTarget = nil
         store.recentTarget = nil
@@ -300,6 +301,38 @@ actor ACService {
         }
         return (try? await restore(session, current: s)) != nil
     }
+
+    /// The AC's firmware switches Jet off by itself after about 30 minutes (seen live: on at ~00:34, off at ~01:07).
+    /// While your chosen Jet time is still running, this puts it back on. Call it right after a fresh read.
+    /// - Jet off 25+ minutes after it was last switched on, still Cool at 18 °C → the firmware limit: switch Jet back on.
+    /// - Jet off sooner, still 18 °C → cancelled on the remote: end the run and put your settings back.
+    /// - Temperature or mode changed → you took over: end the run and leave your setting alone.
+    /// Returns true if it changed anything.
+    @discardableResult
+    func maintainJetSession() async -> Bool {
+        guard !restoring, var session = store.jetSession, Date() < session.endsAt,
+              let s = store.lastState, s.online, s.isOn, !s.jet else { return false }
+        guard s.modeRaw == ACMode.cool.rawValue, s.targetTemp == AppConfig.jetTemperature else {
+            store.jetSession = nil
+            return true
+        }
+        let armed = session.armedAt ?? session.startedAt
+        if Date().timeIntervalSince(armed) >= Self.firmwareJetLimitGuess {
+            do {
+                try await v2.control("airState.wMode.jet", 1)
+            } catch {
+                return false   // try again on the next check
+            }
+            session.armedAt = .now
+            store.jetSession = session
+            applyLocally { $0.jet = true }
+            return true
+        }
+        return (try? await restore(session, current: s)) != nil
+    }
+
+    /// Jet turning off this long after it was switched on is treated as the AC's own timer, not you.
+    static let firmwareJetLimitGuess: TimeInterval = 25 * 60
 
     /// Ends Jet with the newest picked temperature (or the pre-Jet one), then puts the previous mode and fan back.
     /// `current` is the state before any optimistic change.

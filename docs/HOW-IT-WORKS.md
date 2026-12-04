@@ -27,7 +27,9 @@ Everything here was tested live, with the state saved before and restored after 
 - **Fan speeds** in the LG app (1–5) are `airState.windStrength` 2–6, and 8 is Auto. The data model also lists 7
   ("power"). LG's server accepts 7, and the AC **beeps and ignores it**. There is no hidden speed 6.
 - **Jet** (`airState.wMode.jet = 1`, Cool mode only) really is a much stronger fan than speed 5. But the firmware pins
-  the target to **18 °C**, and **any** temperature change, even to 24 or 16, **ends Jet immediately**.
+  the target to **18 °C**, **any** temperature change, even to 24 or 16, **ends Jet immediately**, and the AC
+  **switches Jet off by itself after about 30 minutes**, then stays at 18 °C. (The model also lists a
+  `airState.wMode.jetTime` setting of 5–60 minutes; LG accepts writes to it but the AC never reports it back.)
 - **Half degrees** (e.g. 24.5) are accepted, so the dial works in 0.5° steps.
 - **Power draw**: `airState.energy.onCurrent` reports roughly 1,000–1,100 while cooling hard, which matches watts
   for a unit this size.
@@ -42,7 +44,11 @@ Because Jet pins 18 °C and can't be combined with a temperature, AC Remote trea
 3. When the timer runs out, the app (or, as a backup, the widget's timeline) restores: set the saved temperature
    (which ends Jet), then mode, then fan speed. Commands are spaced about a second apart, to be safe with a device
    that processes them one at a time.
-4. If you change the temperature yourself during Jet, that becomes the new target and the saved mode/fan come back.
+4. Because the AC drops Jet after ~30 minutes on its own, the app checks every 30 seconds during a run. If Jet went
+   off 25+ minutes after it was last switched on (still Cool at 18 °C), that's the firmware limit, and the app switches
+   Jet back on. If it went off sooner, you cancelled it on the remote, so your settings are restored. This is what
+   makes 45-, 60- and 90-minute runs real.
+5. If you change the temperature yourself during Jet, that becomes the new target and the saved mode/fan come back.
    If someone else turned Jet off in the meantime, nothing is restored.
 
 ## Instant, coalesced controls

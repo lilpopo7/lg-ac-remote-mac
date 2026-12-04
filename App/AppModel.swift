@@ -33,8 +33,13 @@ final class AppModel {
                 if await ACService.shared.checkJetSession() { self.syncFromStore() }
                 self.syncFromStore()
                 // While the AC runs, read every 2 minutes even when hidden, so the energy estimate stays accurate.
-                let interval: TimeInterval = self.popoverVisible ? 30 : (self.isOn ? 120 : 300)
-                if Date().timeIntervalSince(self.lastRefresh) > interval { await self.refresh() }
+                // During a Jet run, every 30 s, so the AC's own ~30-minute Jet cut-off is caught quickly.
+                let jetRunning = self.jetSession.map { $0.endsAt > .now } ?? false
+                let interval: TimeInterval = self.popoverVisible || jetRunning ? 30 : (self.isOn ? 120 : 300)
+                if Date().timeIntervalSince(self.lastRefresh) > interval {
+                    await self.refresh()
+                    if jetRunning, await ACService.shared.maintainJetSession() { self.syncFromStore() }
+                }
             }
         }
     }

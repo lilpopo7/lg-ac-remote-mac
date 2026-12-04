@@ -88,6 +88,8 @@ struct JetSession: Codable, Equatable, Sendable {
     var previousModeRaw: Int
     var previousTarget: Double
     var previousFanRaw: Int
+    /// When Jet was last switched on (by starting, or by re-arming after the AC's own ~30-minute limit).
+    var armedAt: Date?
 
     var restoreDescription: String {
         let fan = FanSpeed(rawValue: previousFanRaw)?.longTitle.lowercased() ?? "previous fan"
